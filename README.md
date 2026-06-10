@@ -14,7 +14,7 @@
 ## 安装方法
 
 ```bash
-go get -u github.com/yxx1912008/linker-ffmpeg-go/pkg/ffmpeg
+go get -u github.com/mackjosn/linker-ffmpeg-go/pkg/ffmpeg
 ```
 
 ## 快速开始
@@ -27,7 +27,7 @@ import (
 	"os"
 	"path/filepath"
 
-	ffmpeg "github.com/yxx1912008/linker-ffmpeg-go/pkg/ffmpeg"
+	ffmpeg "github.com/mackjosn/linker-ffmpeg-go/pkg/ffmpeg"
 )
 
 func main() {

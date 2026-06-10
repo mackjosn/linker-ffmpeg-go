@@ -11,8 +11,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/mackjosn/linker-ffmpeg-go/internal/ffmpeg"
 	ffmpeg_go "github.com/u2takey/ffmpeg-go"
-	"github.com/yxx1912008/linker-ffmpeg-go/internal/ffmpeg"
 )
 
 // extractFFmpeg 提取FFmpeg二进制文件到指定路径

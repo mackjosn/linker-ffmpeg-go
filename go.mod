@@ -1,4 +1,4 @@
-module github.com/yxx1912008/linker-ffmpeg-go
+module github.com/mackjosn/linker-ffmpeg-go
 
 go 1.22.5
 
