@@ -66,6 +66,11 @@ func main() {
 - `ExtractAudioParams`：音频提取参数
 - `SplitVideoParams`：视频分段参数
 - `ExtractKeyFramesParams`：关键帧提取参数
+- `TranscodeParams`：视频转码参数 ⭐新增
+- `CoverParams`：封面生成参数 ⭐新增
+- `ClipParams`：视频剪辑参数 ⭐新增
+- `MergeAudioParams`：音频合并参数 ⭐新增
+- `ConcatVideosParams`：视频拼接参数 ⭐新增
 
 ### 主要方法
 
@@ -74,11 +79,26 @@ func main() {
 - `NewFFmpegWithExtractPath(extractPath string, callback ProgressCallback) (*FFmpeg, error)`：使用指定释放路径创建实例
 - `NewFFmpegWithPath(ffmpegPath string, callback ProgressCallback) (*FFmpeg, error)`：使用指定FFmpeg路径创建实例
 
-#### 视频处理
+#### 基础功能
 - `ExtractAudio(params *ExtractAudioParams) error`：提取音频流
 - `SplitVideo(params *SplitVideoParams) ([]string, error)`：视频分段
 - `ExtractKeyFrames(params *ExtractKeyFramesParams) ([]string, error)`：提取关键帧
 - `GetVideoDuration(inputPath string) (int64, error)`：获取视频时长
+
+#### 高级功能 ⭐新增
+- `Transcode(params *TranscodeParams) error`：视频转码(支持宽高、码率、CRF等参数)
+- `GenerateCover(params *CoverParams) error`：生成视频封面(指定时间点截图)
+- `Clip(params *ClipParams) error`：视频剪辑(指定起止时间)
+- `MergeAudio(params *MergeAudioParams) error`：合并多个音频文件
+- `ConcatVideos(params *ConcatVideosParams) error`：拼接多个视频文件
+
+#### Context支持 ⭐新增
+所有高级功能都提供WithContext版本,支持超时和取消:
+- `TranscodeWithContext(ctx context.Context, params *TranscodeParams) error`
+- `GenerateCoverWithContext(ctx context.Context, params *CoverParams) error`
+- `ClipWithContext(ctx context.Context, params *ClipParams) error`
+- `MergeAudioWithContext(ctx context.Context, params *MergeAudioParams) error`
+- `ConcatVideosWithContext(ctx context.Context, params *ConcatVideosParams) error`
 
 ## 示例代码
 
@@ -128,12 +148,100 @@ if err != nil {
 }
 ```
 
+### 4. 视频转码 ⭐新增
+
+```go
+params := &ffmpeg.TranscodeParams{
+	Input:    "input.avi",
+	Output:   "output.mp4",
+	Width:    1280,
+	Height:   720,
+	BitRate:  2000,    // 2000kbps
+	CRF:      23,      // 质量参数
+	FPS:      30,      // 帧率
+	Threads:  4,       // 线程数
+}
+
+err := ffmpegInstance.Transcode(params)
+if err != nil {
+	fmt.Printf("Failed to transcode: %v\n", err)
+}
+
+// 带超时的转码
+ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+defer cancel()
+
+err = ffmpegInstance.TranscodeWithContext(ctx, params)
+```
+
+### 5. 生成封面 ⭐新增
+
+```go
+params := &ffmpeg.CoverParams{
+	Input:    "video.mp4",
+	Output:   "cover.jpg",
+	Position: 5.0,   // 第5秒
+	Quality:  2,     // 图片质量(1-31,越小越好)
+}
+
+err := ffmpegInstance.GenerateCover(params)
+if err != nil {
+	fmt.Printf("Failed to generate cover: %v\n", err)
+}
+```
+
+### 6. 视频剪辑 ⭐新增
+
+```go
+params := &ffmpeg.ClipParams{
+	Input:     "video.mp4",
+	Output:    "clip.mp4",
+	StartTime: 10.0,  // 从第10秒开始
+	EndTime:   30.0,  // 到第30秒结束
+}
+
+err := ffmpegInstance.Clip(params)
+if err != nil {
+	fmt.Printf("Failed to clip video: %v\n", err)
+}
+```
+
+### 7. 音频合并 ⭐新增
+
+```go
+params := &ffmpeg.MergeAudioParams{
+	Inputs: []string{"audio1.mp3", "audio2.mp3", "audio3.mp3"},
+	Output: "merged.mp3",
+}
+
+err := ffmpegInstance.MergeAudio(params)
+if err != nil {
+	fmt.Printf("Failed to merge audio: %v\n", err)
+}
+```
+
+### 8. 视频拼接 ⭐新增
+
+```go
+params := &ffmpeg.ConcatVideosParams{
+	Inputs: []string{"video1.mp4", "video2.mp4", "video3.mp4"},
+	Output: "concatenated.mp4",
+}
+
+err := ffmpegInstance.ConcatVideos(params)
+if err != nil {
+	fmt.Printf("Failed to concat videos: %v\n", err)
+}
+```
+
 ## 注意事项
 
 1. 首次使用时，库会自动提取FFmpeg二进制文件到指定目录或临时目录
 2. 处理大文件时，建议设置适当的进度回调，以便监控处理进度
 3. 确保输入文件路径正确，并且有足够的权限访问和写入输出目录
 4. 不同平台的FFmpeg二进制文件已内置，无需额外安装
+5. **高级功能支持context超时控制**，建议使用WithContext版本避免长时间阻塞
+6. **视频剪辑使用copy模式**（不重新编码），速度极快但要求输出格式兼容
 
 ## 许可证
 
